@@ -190,6 +190,12 @@ public class Dialogue : MonoBehaviour
         }
     }
 
+    void OnDestroy()
+    {
+        // If the scene changes mid-dialogue, don't leave spawners and the timer blocked forever.
+        isTutorialActive = false;
+    }
+
     void EndDialogue()
     {
         isTutorialActive = false;

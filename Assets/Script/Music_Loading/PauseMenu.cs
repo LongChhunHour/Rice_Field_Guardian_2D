@@ -1,34 +1,51 @@
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
+// Note: the class name must keep matching what the scenes reference.
 public class Pause_menu : MonoBehaviour
 {
     public GameObject pauseMenuUI;
 
-    void Start()
+    [Tooltip("Keyboard key that opens/closes the pause menu.")]
+    public KeyCode pauseKey = KeyCode.Escape;
+
+    public bool IsPaused { get; private set; }
+
+    private void Start()
     {
-        InitialState();
+        ResumeGame();
     }
 
-    void Update()
+    private void Update()
     {
-        
+        if (Input.GetKeyDown(pauseKey))
+        {
+            TogglePause();
+        }
     }
 
-    void InitialState()
+    public void TogglePause()
     {
-        pauseMenuUI.SetActive(false);
-        Time.timeScale = 1f;
+        if (IsPaused) ResumeGame();
+        else PauseGame();
     }
+
     public void PauseGame()
     {
-        pauseMenuUI.SetActive(true);
-        Time.timeScale = 0f; 
+        IsPaused = true;
+        if (pauseMenuUI != null) pauseMenuUI.SetActive(true);
+        Time.timeScale = 0f;
     }
+
     public void ResumeGame()
     {
-        pauseMenuUI.SetActive(false);
-        Time.timeScale = 1f; 
+        IsPaused = false;
+        if (pauseMenuUI != null) pauseMenuUI.SetActive(false);
+        Time.timeScale = 1f;
+    }
+
+    private void OnDestroy()
+    {
+        // Leaving the scene while paused must not freeze the next scene.
+        Time.timeScale = 1f;
     }
 }

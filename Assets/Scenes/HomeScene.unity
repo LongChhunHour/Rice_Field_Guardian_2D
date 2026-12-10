@@ -463,6 +463,7 @@ GameObject:
   m_Component:
   - component: {fileID: 973444164}
   - component: {fileID: 973444163}
+  - component: {fileID: 973444165}
   m_Layer: 0
   m_Name: dialogue_manager
   m_TagString: Untagged
@@ -491,13 +492,13 @@ MonoBehaviour:
   - {fileID: -969126526, guid: 9dd5b2f662efbe4428763dd70c20544f, type: 3}
   - {fileID: 535878699, guid: 9dd5b2f662efbe4428763dd70c20544f, type: 3}
   lines:
-  - $@#$@FWJWBFWFW$$
-  - YOOOO! New Travellerrr!!! Eh bien, bonjour!
-  - I am CrazyReach. I am a farmer of this prestigious land that has been hand down
-    to me generations of generations.
-  - Welcome to RICE-FIELD GUARDIAN. I'm glad to be your guide I hope we can get along
-    well. Please help me guard my home!
-  - Pressed play to choose your difficulty
+  - Hmm? Who is that walking through my rice field...
+  - YOOOO! A new traveller!!! Eh bien, bonjour!
+  - I am CrazyReach, a farmer of this proud land. It has been handed down in my family
+    for generations.
+  - Welcome to RICE-FIELD GUARDIAN! I'm glad to be your guide, and I hope we get
+    along well. Please help me guard my home!
+  - Press PLAY to choose your difficulty.
   textSpeed: 0
   continueIndicator: {fileID: 1883051997}
   dialogueParent: {fileID: 93669532}
@@ -517,6 +518,21 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &973444165
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 973444162}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 582447f792d2f11469ff24a443de448d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  art: {fileID: 11400000, guid: 43a77349db9f3a84398f96ebee734e1c, type: 2}
+  speaker: CrazyReach
+  typeSpeed: 0.025
 --- !u!1 &1048173399
 GameObject:
   m_ObjectHideFlags: 0
@@ -649,12 +665,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0cd44c1031e13a943bb63640046fad76, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_UiScaleMode: 0
+  m_UiScaleMode: 1
   m_ReferencePixelsPerUnit: 100
   m_ScaleFactor: 1
-  m_ReferenceResolution: {x: 800, y: 600}
+  m_ReferenceResolution: {x: 1920, y: 1080}
   m_ScreenMatchMode: 0
-  m_MatchWidthOrHeight: 0
+  m_MatchWidthOrHeight: 1
   m_PhysicalUnit: 3
   m_FallbackScreenDPI: 96
   m_DefaultSpriteDPI: 96

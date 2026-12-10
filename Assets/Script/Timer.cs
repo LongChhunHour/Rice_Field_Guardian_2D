@@ -1,61 +1,64 @@
 using TMPro;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
+/// <summary>
+/// Counts down the level time. Survive until it reaches zero to win.
+/// </summary>
 public class Timer : MonoBehaviour
 {
     [SerializeField] private TextMeshProUGUI timerText;
-    
+
     [Header("Remaining Time")]
     [SerializeField] private float seconds = 60f;
 
-    private bool hasLoadedWinScene = false; // Prevents loading multiple times
+    [Header("Warning")]
+    [Tooltip("Below this many seconds the timer text turns to the warning colour.")]
+    [SerializeField] private float warningSeconds = 10f;
+    [SerializeField] private Color warningColor = new Color(1f, 0.35f, 0.25f);
 
-    void Update()
+    private bool finished;
+    private int lastShownSecond = -1;
+    private Color normalColor = Color.white;
+
+    public float RemainingSeconds => seconds;
+
+    private void Start()
     {
-        if (seconds > 0)
-        {
-            seconds -= Time.deltaTime;
-
-            int minutes = Mathf.FloorToInt(seconds / 60);
-            int secs = Mathf.FloorToInt(seconds % 60);
-            timerText.text = string.Format("{0:00}:{1:00}", minutes, secs);
-        }
-        else if (!hasLoadedWinScene)
-        {
-            // Timer reached zero
-            seconds = 0;
-            timerText.text = "00:00";
-
-            LoadCorrespondingWinScene();
-
-            hasLoadedWinScene = true; // Ensure it only happens once
-        }
+        if (timerText != null) normalColor = timerText.color;
+        UpdateText();
     }
 
-    private void LoadCorrespondingWinScene()
+    private void Update()
     {
-        string currentSceneName = SceneManager.GetActiveScene().name;
+        if (finished) return;
 
-        string winSceneName;
+        // Don't run the clock while a tutorial/dialogue is on screen.
+        if (Dialogue.isTutorialActive) return;
 
-        // Detect which level we're on based on scene name
-        if (currentSceneName.Contains("1") || currentSceneName.ToLower().Contains("level1") || currentSceneName.ToLower().Contains("level_1"))
+        seconds -= Time.deltaTime;
+
+        if (seconds <= 0f)
         {
-            winSceneName = "WinScene_1";
-        }
-        else if (currentSceneName.Contains("2") || currentSceneName.ToLower().Contains("level2") || currentSceneName.ToLower().Contains("level_2"))
-        {
-            winSceneName = "WinScene_2";
-        }
-        else
-        {
-            // Default to WinScene_3 (for level 3 or any other case)
-            winSceneName = "WinScene_3";
+            seconds = 0f;
+            finished = true;
+            UpdateText();
+            GameFlow.LoadWinScene();
+            return;
         }
 
-        Debug.Log($"Time's up! Loading win scene: {winSceneName} from level: {currentSceneName}");
+        UpdateText();
+    }
 
-        SceneManager.LoadScene(winSceneName);
+    private void UpdateText()
+    {
+        if (timerText == null) return;
+
+        // Only rebuild the string when the displayed second changes (avoids garbage every frame).
+        int whole = Mathf.CeilToInt(seconds);
+        if (whole == lastShownSecond) return;
+        lastShownSecond = whole;
+
+        timerText.text = string.Format("{0:00}:{1:00}", whole / 60, whole % 60);
+        timerText.color = seconds <= warningSeconds ? warningColor : normalColor;
     }
 }
