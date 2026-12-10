@@ -91,6 +91,6 @@ MonoBehaviour:
   attackRange: 8
   attackRate: 1
   webDamage: 10
-  spiderWebPrefab: {fileID: 0}
+  spiderWebPrefab: {fileID: 2483085788275755347, guid: 206a1fe1793e2b94381d240acd3adc43, type: 3}
   shootPoint: {fileID: 0}
   detectionRangeY: 0.3

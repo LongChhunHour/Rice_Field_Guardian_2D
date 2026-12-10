@@ -1,8 +1,6 @@
-
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
-using System.Reflection.Emit;
 
 public class DefenderSlot : MonoBehaviour
 {
@@ -13,7 +11,7 @@ public class DefenderSlot : MonoBehaviour
 
     private void OnValidate()
     {
-
+        if (icon == null) return;
 
         if(DefenderSprite)
         {

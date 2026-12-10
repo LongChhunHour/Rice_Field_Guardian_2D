@@ -1,12 +1,11 @@
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.SceneManagement;  // Required for SceneManager
 
 public class LoadScene : MonoBehaviour
 {
+    // Called from UI buttons. Goes through GameFlow so the game is never
+    // left paused (Time.timeScale = 0) after leaving from the pause menu.
     public void LoadSceneByName(string sceneName)
     {
-        SceneManager.LoadScene(sceneName);
+        GameFlow.LoadScene(sceneName);
     }
 }

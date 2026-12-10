@@ -1,4 +1,3 @@
-using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -7,208 +6,89 @@ public class Frog : MonoBehaviour
     [Header("Frog Stats")]
     public float attackRange = 1.2f;      // Close range for eating
     public int biteDamage = 100;          // Instant kill damage
-    
+
     [Header("Digestion System")]
-    public float digestionTime = 3f;      // How long to digest (seconds)
-    private bool isDigesting = false;     // Is frog currently digesting?
-    private float digestionEndTime = 0f;
-    
+    [Tooltip("Seconds the frog needs to digest before it can eat again.")]
+    public float digestionTime = 3f;
+    public Color digestingTint = new Color(0.7f, 1f, 0.7f); // Light green
+
     [Header("Target Types")]
     public List<string> canEat = new List<string> { "Ant", "Grasshopper" };
-    
+
     [Header("Detection Settings")]
     public float detectionRangeY = 0.3f;  // Strict same lane detection
-    
+
+    private bool isDigesting;
+    private float digestionEndTime;
     private Animator animator;
-    private SpriteRenderer spriteRenderer;
-    
-    void Start()
+    private Canvas screenCanvas; // ranges are in canvas units for UI defenders
+    private Tintable tint;
+
+    public bool IsDigesting => isDigesting;
+
+    private void Start()
     {
         animator = GetComponent<Animator>();
-        spriteRenderer = GetComponent<SpriteRenderer>();
-        Debug.Log("🐸 Frog ready! Can eat: " + string.Join(", ", canEat) + " | Digestion time: " + digestionTime + "s");
+        screenCanvas = VisualUtil.FindScreenCanvas(this);
+        tint = new Tintable(gameObject);
     }
-    
-    void Update()
+
+    private void Update()
     {
-        // Check if digestion is complete
-        if(isDigesting)
+        if (isDigesting)
         {
-            if(Time.time >= digestionEndTime)
-            {
-                FinishDigestion();
-            }
-            else
-            {
-                // Still digesting - can't attack
-                return;
-            }
+            if (Time.time < digestionEndTime) return;
+            FinishDigestion();
         }
-        
-        // Look for food
-        DetectAndEat();
+
+        float scale = VisualUtil.UnitScale(screenCanvas);
+        Enemy food = Enemy.FindClosestInLane(transform.position, attackRange * scale, detectionRangeY * scale,
+                                             filter: e => canEat.Contains(e.enemyType));
+        if (food != null)
+        {
+            EatEnemy(food);
+        }
     }
-    
-    void DetectAndEat()
+
+    private void EatEnemy(Enemy enemy)
     {
-        // Don't look for food while digesting
-        if(isDigesting) return;
-        
-        // Find enemies in range
-        GameObject targetEnemy = FindClosestEdibleEnemy();
-        
-        // If we found food, eat it!
-        if(targetEnemy != null)
-        {
-            EatEnemy(targetEnemy);
-        }
+        VisualUtil.TrySetTrigger(animator, "Attack");
+        enemy.TakeDamage(biteDamage);
+        StartDigestion();
     }
-    
-    GameObject FindClosestEdibleEnemy()
-    {
-        GameObject[] allEnemies = GameObject.FindGameObjectsWithTag("Enemy");
-        
-        GameObject closestEnemy = null;
-        float closestDistance = attackRange;
-        
-        foreach(GameObject enemy in allEnemies)
-        {
-            // Get enemy type - check for any enemy script
-            string enemyTypeStr = "";
-            
-            Ant ant = enemy.GetComponent<Ant>();
-            if(ant != null) enemyTypeStr = ant.enemyType;
-            
-            Grasshopper grasshopper = enemy.GetComponent<Grasshopper>();
-            if(grasshopper != null) enemyTypeStr = grasshopper.enemyType;
-            
-            Snail snail = enemy.GetComponent<Snail>();
-            if(snail != null) enemyTypeStr = snail.enemyType;
-            
-            if(string.IsNullOrEmpty(enemyTypeStr)) continue;
-            
-            // Check if frog can eat this type
-            if(!canEat.Contains(enemyTypeStr))
-            {
-                continue;
-            }
-            
-            float yDifference = Mathf.Abs(enemy.transform.position.y - transform.position.y);
-            
-            if(yDifference <= detectionRangeY)
-            {
-                float distance = Vector3.Distance(transform.position, enemy.transform.position);
-                
-                if(distance <= attackRange)
-                {
-                    if(distance < closestDistance)
-                    {
-                        closestDistance = distance;
-                        closestEnemy = enemy;
-                    }
-                }
-            }
-        }
-        
-        return closestEnemy;
-    }
-    
-    void EatEnemy(GameObject enemy)
-    {
-        if(animator != null)
-        {
-            animator.SetTrigger("Attack");
-        }
-        
-        // Try each enemy type
-        Ant ant = enemy.GetComponent<Ant>();
-        if(ant != null)
-        {
-            ant.TakeDamage(biteDamage);
-            Debug.Log("🐸 Frog ate " + ant.enemyType + "! *CHOMP*");
-            return;
-        }
-        
-        Grasshopper grasshopper = enemy.GetComponent<Grasshopper>();
-        if(grasshopper != null)
-        {
-            grasshopper.TakeDamage(biteDamage);
-            Debug.Log("🐸 Frog ate " + grasshopper.enemyType + "! *CHOMP*");
-            return;
-        }
-        
-        Snail snail = enemy.GetComponent<Snail>();
-        if(snail != null)
-        {
-            snail.TakeDamage(biteDamage);
-            Debug.Log("🐸 Frog ate " + snail.enemyType + "! *CHOMP*");
-            return;
-        }
-    }
-    
-    void StartDigestion()
+
+    private void StartDigestion()
     {
         isDigesting = true;
         digestionEndTime = Time.time + digestionTime;
-        
-        // Visual feedback: Change color during digestion
-        if(spriteRenderer != null)
-        {
-            spriteRenderer.color = new Color(0.7f, 1f, 0.7f); // Light green tint
-        }
-        
-        Debug.Log("😴 Frog is digesting... (will be ready at " + digestionEndTime + ")");
+        tint.Set(digestingTint);
     }
-    
-    void FinishDigestion()
+
+    private void FinishDigestion()
     {
         isDigesting = false;
-        
-        // Return to normal color
-        if(spriteRenderer != null)
-        {
-            spriteRenderer.color = Color.white;
-        }
-
-            if(animator != null)
-        {
-        animator.SetTrigger("Burp");
-        }
-        
-        Debug.Log("✅ Frog finished digesting! Ready to eat again!");
+        tint.Reset();
+        VisualUtil.TrySetTrigger(animator, "Burp");
     }
-    
-    // Visualize detection range in Scene view
-    void OnDrawGizmosSelected()
+
+    private void OnDrawGizmosSelected()
     {
-        // Draw attack range circle
         Gizmos.color = isDigesting ? Color.gray : Color.green;
         Gizmos.DrawWireSphere(transform.position, attackRange);
-        
-        // Draw detection lane (Y range)
+
         Gizmos.color = isDigesting ? Color.gray : Color.cyan;
-        Vector3 center = transform.position;
-        
-        // Draw the detection box
-        Vector3 topLeft = center + new Vector3(-attackRange, detectionRangeY, 0);
-        Vector3 topRight = center + new Vector3(attackRange, detectionRangeY, 0);
-        Vector3 bottomLeft = center + new Vector3(-attackRange, -detectionRangeY, 0);
-        Vector3 bottomRight = center + new Vector3(attackRange, -detectionRangeY, 0);
-        
-        Gizmos.DrawLine(topLeft, topRight);
-        Gizmos.DrawLine(bottomLeft, bottomRight);
-        Gizmos.DrawLine(topLeft, bottomLeft);
-        Gizmos.DrawLine(topRight, bottomRight);
-        
-        // Draw center indicator
+        Gizmos.DrawWireCube(transform.position, new Vector3(attackRange * 2f, detectionRangeY * 2f, 0f));
+
         Gizmos.color = isDigesting ? Color.yellow : Color.red;
         Gizmos.DrawWireSphere(transform.position, 0.2f);
-        
-        // Show digestion status text in Scene view
-        if(isDigesting)
+
+#if UNITY_EDITOR
+        // UnityEditor is not available in player builds, so this must stay inside the #if.
+        if (isDigesting)
         {
-            UnityEditor.Handles.Label(transform.position + Vector3.up, 
+            UnityEditor.Handles.Label(transform.position + Vector3.up,
                 "DIGESTING: " + (digestionEndTime - Time.time).ToString("F1") + "s");
         }
+#endif
     }
 }
